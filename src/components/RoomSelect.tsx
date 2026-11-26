@@ -8,10 +8,12 @@ interface Props {
   players: Profile[];
   onChoose: (room: Room) => void;
   onBack: () => void;
+  /** Same phone: players can borrow any pen, so only the money counts. */
+  anyPen?: boolean;
 }
 
 /** The four bet rooms, each a different school, with who can't get in and why. */
-export function RoomSelect({ title, players, onChoose, onBack }: Props) {
+export function RoomSelect({ title, players, onChoose, onBack, anyPen = false }: Props) {
   return (
     <main className="cover">
       <header className="name-label">
@@ -23,7 +25,7 @@ export function RoomSelect({ title, players, onChoose, onBack }: Props) {
         {ROOMS.map((room) => {
           const problems = players
             .map((p) => {
-              const why = entryProblem(p, room);
+              const why = entryProblem(p, room, anyPen);
               return why ? (players.length > 1 ? `${p.name}: ${why}` : why) : null;
             })
             .filter(Boolean);

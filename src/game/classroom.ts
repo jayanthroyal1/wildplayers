@@ -34,7 +34,7 @@ export interface Classroom {
   orient(portrait: boolean, flipped: boolean): void;
 }
 
-export function buildClassroom(scene: THREE.Scene, theme: RoomTheme, maxAnisotropy: number): Classroom {
+export function buildClassroom(scene: THREE.Scene, theme: RoomTheme, maxAnisotropy: number, low = false): Classroom {
   const hemi = new THREE.HemisphereLight(theme.light, '#4a3a28', 0.55);
   scene.add(hemi);
   // Daylight from the classroom windows, off to one side.
@@ -42,7 +42,7 @@ export function buildClassroom(scene: THREE.Scene, theme: RoomTheme, maxAnisotro
   sun.position.set(W / 2 + 4, 10, D / 2 + 3);
   sun.target.position.set(W / 2, 0, D / 2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(low ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.01;

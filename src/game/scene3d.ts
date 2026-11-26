@@ -161,7 +161,11 @@ export class DeskScene {
     this.scene.background = new THREE.Color(theme.dado);
     this.scene.fog = new THREE.Fog(theme.dado, 18, 40);
 
-    this.classroom = buildClassroom(this.scene, theme, this.renderer.capabilities.getMaxAnisotropy());
+    this.classroom = buildClassroom(this.scene, theme, high ? this.renderer.capabilities.getMaxAnisotropy() : Math.min(4, this.renderer.capabilities.getMaxAnisotropy()), !high);
+    // Phones drop a page's graphics when memory runs short or the app goes to the background.
+    // Saying so here lets the browser give the context back, and lets the game rebuild the table.
+    canvas.addEventListener('webglcontextlost', this.onLost);
+    canvas.addEventListener('webglcontextrestored', this.onRestored);
     this.tiltPivot.position.set(W / 2, 0, D / 2);
     this.deskSpace.position.set(-W / 2, 0, -D / 2);
     this.tiltPivot.add(this.deskSpace);
@@ -602,7 +606,22 @@ export class DeskScene {
     }
   }
 
+  /** Called when the graphics context is lost, and again if the browser gives it back. */
+  onContextLost: (() => void) | null = null;
+  onContextRestored: (() => void) | null = null;
+
+  private onLost = (e: Event) => {
+    e.preventDefault();
+    this.onContextLost?.();
+  };
+
+  private onRestored = () => {
+    this.onContextRestored?.();
+  };
+
   dispose(): void {
+    this.canvas.removeEventListener('webglcontextlost', this.onLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
     this.fx.clear();
     this.boostFx.dispose();
     this.bloom?.dispose();
@@ -620,6 +639,8 @@ export class DeskScene {
     this.composer?.dispose();
     this.gtao?.dispose();
     this.renderer.dispose();
+    // Hand the graphics memory back now, rather than whenever the browser gets round to it.
+    this.renderer.forceContextLoss();
   }
 
   private placePen(i: number, pen: Pen): void {

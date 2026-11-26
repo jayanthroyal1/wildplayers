@@ -1,7 +1,9 @@
 import type { BoostBag, BoostId } from './boosts';
+import { PEN_MODELS, penModel } from './pens';
+import { POWERS } from './powers';
 import { HALF_SEG, MAX_IMPULSE, edgeDistance, pointOnPen } from './physics';
 import { boostProblem, shotMods } from './rules';
-import type { Flick, GameState, PlayerId } from './types';
+import type { Flick, GameState, Loadout, PlayerId } from './types';
 import { DeskWorld } from './world';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -131,4 +133,64 @@ function evaluate(world: DeskWorld, state: GameState, me: PlayerId, flick: Flick
   if (theirs.out) return 1000 + edgeDistance(mine);
   // Push the opponent towards an edge while staying away from one yourself.
   return -edgeDistance(theirs) + 0.6 * edgeDistance(mine);
+}
+
+/**
+ * How human the computer feels at each difficulty: how long it thinks before
+ * shooting (ms), and how often it misjudges a shot the way a person does.
+ */
+export const HUMAN: Record<Difficulty, { think: [number, number]; slip: number }> = {
+  easy: { think: [1100, 2600], slip: 0.28 },
+  medium: { think: [900, 2200], slip: 0.12 },
+  hard: { think: [700, 1800], slip: 0.04 },
+};
+
+/** How long the computer looks at the desk before it starts to aim. */
+export function thinkingTime(difficulty: Difficulty, rng: () => number = Math.random): number {
+  const [low, high] = HUMAN[difficulty].think;
+  return low + rng() * (high - low);
+}
+
+/**
+ * Now and then the computer misjudges a shot as a person would: pulls a bit too
+ * hard or too soft, and a little off line.
+ */
+export function humanize(flick: Flick, difficulty: Difficulty, rng: () => number = Math.random): Flick {
+  if (rng() >= HUMAN[difficulty].slip) return flick;
+  const angle = Math.atan2(flick.iy, flick.ix) + (rng() - 0.5) * 0.7;
+  const power = Math.min(MAX_IMPULSE, Math.hypot(flick.ix, flick.iy) * (0.6 + rng() * 0.7));
+  return { along: flick.along, ix: Math.cos(angle) * power, iy: Math.sin(angle) * power };
+}
+
+/**
+ * The pull the computer shows while it aims, at `t` from 0 to 1: it starts a
+ * little off line with a short pull, swings round past the shot, and settles on it.
+ */
+export function aimPull(final: Flick, start: { angle: number; power: number }, t: number): Flick {
+  const k = Math.min(1, Math.max(0, t));
+  // Eases out with a small overshoot, like a hand finding the line.
+  const ease = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
+  const target = Math.atan2(final.iy, final.ix);
+  let turn = target - start.angle;
+  turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  const angle = start.angle + turn * ease;
+  const power = start.power + (Math.hypot(final.ix, final.iy) - start.power) * Math.min(1, k * 1.25);
+  return { along: final.along, ix: Math.cos(angle) * power, iy: Math.sin(angle) * power };
+}
+
+/**
+ * The computer's pen for a practice match, matched to yours: another pen of
+ * the same level, and a hero power if yours has one.
+ */
+export function computerLoadout(yours: Loadout, rng: () => number = Math.random): Loadout {
+  const level = penModel(yours.model).level;
+  const same = PEN_MODELS.filter((m) => m.level === level);
+  const pool = same.filter((m) => m.id !== yours.model);
+  const pick = (pool.length ? pool : same)[Math.floor(rng() * (pool.length || same.length))];
+  let power: Loadout['power'] = null;
+  if (yours.power) {
+    const others = POWERS.filter((p) => p.id !== yours.power);
+    power = others[Math.floor(rng() * others.length)].id;
+  }
+  return { model: pick.id, power };
 }

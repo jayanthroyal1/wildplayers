@@ -10,16 +10,15 @@ import { Settings } from './components/Settings';
 import { Splash } from './components/Splash';
 import { Store } from './components/Store';
 import { InviteEntry } from './platform/InviteEntry';
-import type { Difficulty } from './game/ai';
+import { computerLoadout, type Difficulty } from './game/ai';
 import { PRACTICE_BAG } from './game/boosts';
-import { PEN_MODELS } from './game/pens';
 import { PRACTICE_ROOM, room as roomById, type Room } from './game/rooms';
 import { other } from './game/rules';
 import type { Loadout, PlayerId } from './game/types';
 import type { GameLink } from './net/link';
 import { takeInvite, type Invite } from './net/invite';
 import type { Seat } from './net/protocol';
-import { applyLoss, applyWin, entryProblem, hasRoom, ownPen, spendBoost, type OwnedPen, type PrizeChoice, type Profile } from './profile/economy';
+import { applyLoss, applyWin, entryProblem, hasRoom, isTrialPen, ownPen, spendBoost, type OwnedPen, type PrizeChoice, type Profile } from './profile/economy';
 import { checkTester, testerEnabled } from './profile/tester';
 import { useProfiles } from './profile/useProfiles';
 
@@ -41,11 +40,6 @@ const openingInvite = takeInvite();
 
 const loadout = (pen: OwnedPen): Loadout => ({ model: pen.model, power: pen.power });
 
-/** The computer brings a random pen from the first three levels. */
-const computerPen = (): Loadout => {
-  const pool = PEN_MODELS.filter((m) => m.level <= 3);
-  return { model: pool[Math.floor(Math.random() * pool.length)].id, power: null };
-};
 
 /** `physics` resolves once the physics engine has loaded; `onExit` goes back to the platform. */
 export function App({ physics, onExit }: { physics: Promise<void>; onExit: () => void }) {
@@ -173,10 +167,12 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
     const { setup, who, pens } = s;
     const bet = setup.room.bet;
     const loser = other(winner);
-    const returned = choice?.kind === 'return';
     const winnerProfile = byId(who[winner]);
     const loserProfile = byId(who[loser]);
     // The prize: the loser's actual pen, or for an online opponent, a new pen just like it.
+    // A borrowed pen goes back to the store: the winner gets the money only.
+    if (isTrialPen(pens[loser])) choice = { kind: 'return' };
+    const returned = choice?.kind === 'return';
     const prize: OwnedPen = pens[loser] ?? ownPen(setup.loadouts[loser].model, Math.random, setup.loadouts[loser].power);
     if (winnerProfile) void profiles.save(applyWin(winnerProfile, bet, prize, choice));
     if (loserProfile && pens[loser]) void profiles.save(applyLoss(loserProfile, bet, pens[loser]!.uid, returned));
@@ -227,7 +223,7 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
         const level = screen.room;
         const nextAfterOpponent = (id: string): Screen => {
           const friend = byId(id);
-          return level && friend && !entryProblem(me, level) && !entryProblem(friend, level)
+          return level && friend && !entryProblem(me, level, true) && !entryProblem(friend, level, true)
             ? { kind: 'pick', mode: 'local', room: level, opponentId: id }
             : { kind: 'rooms', mode: 'local', opponentId: id };
         };
@@ -250,6 +246,7 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
           <RoomSelect
             title={screen.mode === 'online' ? 'Pick a bet' : `${me.name} vs ${opponent?.name ?? '?'}`}
             players={opponent ? [me, opponent] : [me]}
+            anyPen={screen.mode === 'local'}
             onChoose={(room) => setScreen({ kind: 'pick', mode: screen.mode, room, opponentId: screen.opponentId })}
             onBack={home}
           />
@@ -273,6 +270,7 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
             profile={chooser}
             room={screen.room}
             askDifficulty={screen.mode === 'ai'}
+            tryAny={screen.mode !== 'online'}
             confirmLabel={
               screen.joinCode ? 'Join the fight' : screen.mode === 'local' && !second ? `Pass to ${opponent?.name ?? 'your friend'}` : 'Start fight'
             }
@@ -284,7 +282,8 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
                     room: PRACTICE_ROOM,
                     staked: false,
                     names: [me.name, 'Computer'],
-                    loadouts: [loadout(pen), computerPen()],
+                    loadouts: [loadout(pen), computerLoadout(loadout(pen))],
+                    borrowed: [isTrialPen(pen), false],
                     boxes: [me.pens, null],
                     boxRoom: [hasRoom(me), true],
                     bags: [PRACTICE_BAG, PRACTICE_BAG],
@@ -307,9 +306,11 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
                     staked: true,
                     names: [me.name, opponent.name],
                     loadouts: [loadout(screen.first), loadout(pen)],
+                    borrowed: [isTrialPen(screen.first), isTrialPen(pen)],
                     boxes: [me.pens, opponent.pens],
                     boxRoom: [hasRoom(me), hasRoom(opponent)],
-                    bags: [me.boosts ?? {}, opponent.boosts ?? {}],
+                    // On one phone every super power can be used three times, free.
+                    bags: [PRACTICE_BAG, PRACTICE_BAG],
                     difficulty,
                   },
                   [me.id, opponent.id],
@@ -337,6 +338,7 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
                   staked: true,
                   names: [players[0].name, players[1].name],
                   loadouts: [players[0].loadout, players[1].loadout],
+                  borrowed: [false, false],
                   boxes: you === 0 ? [me.pens, null] : [null, me.pens],
                   boxRoom: [you === 0 ? hasRoom(me) : true, you === 1 ? hasRoom(me) : true],
                   bags: you === 0 ? [me.boosts ?? {}, null] : [null, me.boosts ?? {}],
@@ -360,7 +362,8 @@ export function App({ physics, onExit }: { physics: Promise<void>; onExit: () =>
             onSettle={(winner, choice) => settle(s, winner, choice)}
             onSpendBoost={(player, id) => {
               const owner = byId(s.who[player]);
-              if (owner && s.setup.staked) void profiles.save(spendBoost(owner, id));
+              // Only online matches use the super powers a player bought; the others are free.
+              if (owner && s.setup.mode === 'online') void profiles.save(spendBoost(owner, id));
             }}
             onExit={() => {
               s.online?.client.close();

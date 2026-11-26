@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { DIFFICULTY, type Difficulty } from '../game/ai';
+import { PEN_MODELS, type PenModelId } from '../game/pens';
+import { POWERS, type PowerId } from '../game/powers';
 import type { Room } from '../game/rooms';
-import { boxLimit, eligiblePens, penLevel, type OwnedPen, type Profile } from '../profile/economy';
-import { PenBox } from './PenBox';
+import { boxLimit, eligiblePens, penLevel, trialPen, type OwnedPen, type Profile } from '../profile/economy';
+import { PenBox, PenLabel, PenSwatch } from './PenBox';
 
 interface Props {
   title: string;
@@ -12,6 +14,8 @@ interface Props {
   room: Room | null;
   /** Show the computer's difficulty choice. */
   askDifficulty?: boolean;
+  /** Practice and same-phone games: any pen in the store, with any hero power, can be borrowed free. */
+  tryAny?: boolean;
   confirmLabel: string;
   onConfirm: (pen: OwnedPen, difficulty: Difficulty) => void;
   onBack: () => void;
@@ -29,12 +33,17 @@ function savedDifficulty(): Difficulty {
 }
 
 /** Pick the pen to fight with from your pencil box, and for practice, how hard the computer plays. */
-export function PenSelect({ title, hint, profile, room, askDifficulty, confirmLabel, onConfirm, onBack }: Props) {
+export function PenSelect({ title, hint, profile, room, askDifficulty, tryAny = false, confirmLabel, onConfirm, onBack }: Props) {
   const allowed = room ? eligiblePens(profile, room) : profile.pens;
   const [selected, setSelected] = useState<string | null>(allowed[0]?.uid ?? null);
+  const storePens = PEN_MODELS.filter((m) => !room || m.level >= room.minLevel);
+  // With none of your own pens allowed here, start on the borrowed ones.
+  const [source, setSource] = useState<'box' | 'any'>(tryAny && allowed.length === 0 ? 'any' : 'box');
+  const [anyModel, setAnyModel] = useState<PenModelId>(storePens[0]?.id ?? PEN_MODELS[0].id);
+  const [anyPower, setAnyPower] = useState<PowerId | null>(null);
   const [difficulty, setDifficulty] = useState<Difficulty>(savedDifficulty);
   const [error, setError] = useState<string | null>(null);
-  const pen = profile.pens.find((p) => p.uid === selected) ?? null;
+  const pen = source === 'any' ? trialPen(anyModel, anyPower) : (profile.pens.find((p) => p.uid === selected) ?? null);
 
   return (
     <main className="cover">
@@ -59,18 +68,86 @@ export function PenSelect({ title, hint, profile, room, askDifficulty, confirmLa
           onConfirm(pen, difficulty);
         }}
       >
-        <PenBox
-          pens={profile.pens}
-          selected={selected}
-          onSelect={(uid) => {
-            setSelected(uid);
-            setError(null);
-          }}
-          label={`${profile.name}'s pencil box`}
-          limit={boxLimit(profile)}
-          disabled={(p) => (room && penLevel(p) < room.minLevel ? `Needs level ${room.minLevel}+` : null)}
-        />
-        {room && <p className="muted">If you lose, this pen goes to the winner.</p>}
+        {tryAny && (
+          <div className="pen-source" role="tablist" aria-label="Where the pen comes from">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={source === 'box'}
+              className={`chip${source === 'box' ? ' is-selected' : ''}`}
+              onClick={() => setSource('box')}
+            >
+              My pencil box
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={source === 'any'}
+              className={`chip${source === 'any' ? ' is-selected' : ''}`}
+              onClick={() => {
+                setSource('any');
+                setError(null);
+              }}
+            >
+              Any pen, free
+            </button>
+          </div>
+        )}
+
+        {source === 'any' ? (
+          <>
+            <fieldset className="pen-box pen-any">
+              <legend>
+                Any pen in the store <span className="box-count">free for this match</span>
+              </legend>
+              {storePens.map((m) => (
+                <label key={m.id} className={`pen-slot${anyModel === m.id ? ' is-selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="any-pen"
+                    className="visually-hidden"
+                    checked={anyModel === m.id}
+                    onChange={() => setAnyModel(m.id)}
+                  />
+                  <PenSwatch model={m.id} power={anyPower} />
+                  <PenLabel pen={{ model: m.id, power: null }} />
+                </label>
+              ))}
+            </fieldset>
+            <fieldset className="difficulty hero-pick">
+              <legend>Hero power</legend>
+              {[null, ...POWERS.map((p) => p.id)].map((id) => (
+                <label key={id ?? 'none'} className={`chip${anyPower === id ? ' is-selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="any-power"
+                    className="visually-hidden"
+                    checked={anyPower === id}
+                    onChange={() => setAnyPower(id)}
+                  />
+                  {id ? POWERS.find((p) => p.id === id)!.name : 'None'}
+                </label>
+              ))}
+            </fieldset>
+            <p className="muted">
+              A borrowed pen goes back to the store after the match
+              {room ? ': if you lose, you lose only the bet' : ''}.
+            </p>
+          </>
+        ) : (
+          <PenBox
+            pens={profile.pens}
+            selected={selected}
+            onSelect={(uid) => {
+              setSelected(uid);
+              setError(null);
+            }}
+            label={`${profile.name}'s pencil box`}
+            limit={boxLimit(profile)}
+            disabled={(p) => (room && penLevel(p) < room.minLevel ? `Needs level ${room.minLevel}+` : null)}
+          />
+        )}
+        {room && source === 'box' && <p className="muted">If you lose, this pen goes to the winner.</p>}
 
         {askDifficulty && (
           <fieldset className="difficulty">

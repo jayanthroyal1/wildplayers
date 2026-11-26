@@ -1,7 +1,7 @@
 import { whenHere } from '../platform/lifecycle';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sounds } from '../audio/sounds';
-import { DIFFICULTY, chooseAiBoost, chooseAiShotSoon, type Difficulty } from '../game/ai';
+import { DIFFICULTY, aimPull, chooseAiBoost, chooseAiShotSoon, humanize, thinkingTime, type Difficulty } from '../game/ai';
 import type { BoostView } from '../game/boostFx';
 import { boost as boostOf, isBoostId, type BoostBag, type BoostId } from '../game/boosts';
 import { MIN_PULL_PX, easeFlick, flickFromPull, pullPixels, pullPower, type Drag } from '../game/aiming';
@@ -48,6 +48,8 @@ export interface MatchSetup {
   staked: boolean;
   names: [string, string];
   loadouts: [Loadout, Loadout];
+  /** Pens borrowed for this match only: they can't be won. */
+  borrowed: [boolean, boolean];
   /** Each player's pencil box, for the swap choice; null where unknown (an online opponent). */
   boxes: [OwnedPen[] | null, OwnedPen[] | null];
   /** Whether each player's pencil box has room for a won pen. */
@@ -67,8 +69,16 @@ interface Props {
   onExit: () => void;
 }
 
-/** Long enough for the player to use a power against the computer's shot. */
-const AI_DELAY_MS = 1500;
+/** How long to wait for the phone to give the 3D graphics back before building a fresh table. */
+const TABLE_RETRY_MS = 1200;
+/** How many times in a row to try building the table before showing the error screen. */
+const TABLE_TRIES = 3;
+/** Canvases whose 3D context has been released; they can't be drawn on again. */
+const spentCanvases = new WeakSet<HTMLCanvasElement>();
+/** How long the computer takes to pull back and line up its shot where you can see it (ms). */
+const AI_AIM_MS: [number, number] = [700, 1300];
+/** The moment it holds the pull before letting go. */
+const AI_HOLD_MS = 220;
 /** How quickly the shown aim catches up with the pointer (per second). */
 const AIM_EASE = 30;
 /** Slide speed (desk px/s) at which the scrape sound is loudest. */
@@ -130,7 +140,7 @@ type Prize =
   | { step: 'done'; kind: PrizeKind };
 
 export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Props) {
-  const { mode, room, staked, names, loadouts, boxes, boxRoom, bags, difficulty } = setup;
+  const { mode, room, staked, names, loadouts, borrowed, boxes, boxRoom, bags, difficulty } = setup;
   const me: PlayerId = online?.me ?? 0;
   const isHuman = useCallback((p: PlayerId) => mode === 'local' || p === me, [mode, me]);
   const you = (p: PlayerId) => (mode === 'local' ? names[p] : p === me ? 'You' : names[p]);
@@ -148,6 +158,11 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
   // Online: the side that did not shoot waits for the shooter's settled state.
   const waitingSyncRef = useRef(false);
   const [peerLeft, setPeerLeft] = useState(false);
+  // Each rebuild of the 3D table after the phone drops its graphics gets a fresh canvas.
+  const [table, setTable] = useState(0);
+  const [tableLost, setTableLost] = useState(false);
+  const tableTriesRef = useRef(0);
+  const introRanRef = useRef(false);
   const [muted, setMuted] = useState(sounds.muted);
   const [chatter, setChatter] = useState(sounds.chatterVolume);
   const [busy, setBusy] = useState(true);
@@ -426,15 +441,33 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
     if (!staked || hud.phase !== 'matchOver' || prize.step !== 'none') return;
     const winner = matchWinner(hud);
     if (winner === null) return;
-    if (mode === 'online' && winner !== me) setPrize({ step: 'waiting' });
+    // A borrowed pen goes back to the store, so there's nothing to decide: the winner takes the money.
+    if (borrowed[other(winner)]) settle('return', false);
+    else if (mode === 'online' && winner !== me) setPrize({ step: 'waiting' });
     else setPrize({ step: 'choose', swapping: false });
-  }, [staked, hud, prize.step, mode, me]);
+  }, [staked, hud, prize.step, mode, me, borrowed, settle]);
 
   // Physics, sound and the 3D view, every animation frame.
   useEffect(() => {
     const canvas = canvasRef.current!;
+    // A canvas whose graphics were handed back can't draw again, so take a fresh one.
+    if (spentCanvases.has(canvas)) {
+      setTable((n) => n + 1);
+      return;
+    }
+    let scene: DeskScene;
+    try {
+      scene = new DeskScene(canvas, room.theme, mode === 'online' ? me : 0, resolveQuality());
+    } catch (err) {
+      // The phone may refuse 3D for a moment when it is short of graphics memory: try again on a new canvas.
+      if (tableTriesRef.current >= TABLE_TRIES) throw err;
+      tableTriesRef.current += 1;
+      setTableLost(true);
+      const retry = window.setTimeout(() => setTable((n) => n + 1), TABLE_RETRY_MS);
+      return () => window.clearTimeout(retry);
+    }
+    tableTriesRef.current = 0;
     const world = new DeskWorld(stateRef.current.pens, true);
-    const scene = new DeskScene(canvas, room.theme, mode === 'online' ? me : 0, resolveQuality());
     scene.setLoadouts(stateRef.current.loadouts);
     scene.onShout = (text, color, pw) => {
       setShout({ text, color, key: performance.now() });
@@ -444,6 +477,25 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
       sounds.snap();
       buzz(60);
     };
+    // Rebuild on a new canvas when the browser gives the graphics back, or after a moment if it doesn't.
+    let rebuild = 0;
+    const renew = () => {
+      window.clearTimeout(rebuild);
+      setTable((n) => n + 1);
+    };
+    scene.onContextLost = () => {
+      setTableLost(true);
+      const tryLater = () => {
+        if (document.hidden) {
+          rebuild = window.setTimeout(tryLater, TABLE_RETRY_MS);
+          return;
+        }
+        renew();
+      };
+      rebuild = window.setTimeout(tryLater, TABLE_RETRY_MS);
+    };
+    scene.onContextRestored = renew;
+    setTableLost(false);
     // Handle for poking at the scene from the browser console while developing.
     if (import.meta.env.DEV) Object.assign(window, { __penfight: { scene, state: stateRef, sounds, commit, shoot, toggleBoost, remoteAim: remoteAimRef } });
     worldRef.current = world;
@@ -458,7 +510,9 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
     const observer = new ResizeObserver(() => scene.resize(canvas.clientWidth, canvas.clientHeight));
     observer.observe(canvas);
     scene.resize(canvas.clientWidth, canvas.clientHeight);
-    runIntro(stateRef.current);
+    // The opening flourish is for the start of a match, not for rebuilding the table.
+    if (!introRanRef.current) runIntro(stateRef.current);
+    introRanRef.current = true;
 
     const playImpacts = (impacts: Impact[], s: GameState) => {
       const metal = isMetalPen(s.loadouts[0].model) || isMetalPen(s.loadouts[1].model);
@@ -540,6 +594,8 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
     };
     raf = requestAnimationFrame(frame);
     return () => {
+      spentCanvases.add(canvas);
+      window.clearTimeout(rebuild);
       cancelAnimationFrame(raf);
       observer.disconnect();
       sounds.slide(0);
@@ -550,8 +606,8 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
       world.free();
       scene.dispose();
     };
-    // The scene is built once per match.
-  }, []);
+    // The scene is built once per match, and again only if the phone takes its graphics away.
+  }, [table]);
 
   // While a result card is up, the board and bar behind it can't take focus.
   const overlayOpen =
@@ -586,7 +642,9 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
     if (mode !== 'ai' || busy || hud.phase !== 'aim' || hud.turn !== 1) return;
     const { samples, wobble } = DIFFICULTY[difficulty];
     let shotTimer = 0;
+    let aimTimer = 0;
     let cancelled = false;
+    // Like a person, it looks at the desk for a moment before it reaches for its pen.
     const id = window.setTimeout(() => {
       // Sometimes the computer arms a super power first, and gives it a moment to show.
       const bag = leftRef.current[1];
@@ -599,14 +657,29 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
         // The computer doesn't play on while you're away.
         await whenHere();
         if (cancelled) return;
-        const flick = await chooseAiShotSoon(stateRef.current, 1, { samples, wobble }, () => cancelled);
-        if (flick && !cancelled) shoot(flick, false);
+        const found = await chooseAiShotSoon(stateRef.current, 1, { samples, wobble }, () => cancelled);
+        if (!found || cancelled) return;
+        const flick = humanize(found, difficulty);
+        // Then it pulls back where you can see it, swings onto its line, and lets go.
+        const start = { angle: Math.atan2(flick.iy, flick.ix) + (Math.random() - 0.5) * 1.4, power: MAX_IMPULSE * 0.15 };
+        const aimFor = AI_AIM_MS[0] + Math.random() * (AI_AIM_MS[1] - AI_AIM_MS[0]);
+        const began = performance.now();
+        const step = () => {
+          if (cancelled) return;
+          const t = (performance.now() - began) / aimFor;
+          remoteAimRef.current = aimPull(flick, start, t);
+          if (t < 1) aimTimer = window.setTimeout(step, 33);
+          else aimTimer = window.setTimeout(() => !cancelled && shoot(flick, false), AI_HOLD_MS);
+        };
+        step();
       }, pick ? 900 : 0);
-    }, AI_DELAY_MS);
+    }, thinkingTime(difficulty));
     return () => {
       cancelled = true;
+      remoteAimRef.current = null;
       window.clearTimeout(id);
       window.clearTimeout(shotTimer);
+      window.clearTimeout(aimTimer);
     };
   }, [mode, busy, hud.phase, hud.turn, shoot, difficulty, toggleBoost]);
 
@@ -846,7 +919,13 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
       </p>
 
       <div className="desk-wrap">
+        {tableLost && (
+          <p className="desk-lost" role="status">
+            Setting the table up again…
+          </p>
+        )}
         <canvas
+          key={table}
           ref={canvasRef}
           className="desk"
           onPointerDown={onPointerDown}
@@ -959,10 +1038,14 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
               </h2>
               <p className="prize-line">
                 <PenSwatch model={hud.loadouts[loser].model} power={hud.loadouts[loser].power} />
-                <span>
-                  ₹{room.bet} and {you(loser) === 'You' ? 'your' : `${names[loser]}'s`}{' '}
-                  <PenLabel pen={hud.loadouts[loser]} />
-                </span>
+                {borrowed[loser] ? (
+                  <span>₹{room.bet}. The borrowed pen goes back to the store.</span>
+                ) : (
+                  <span>
+                    ₹{room.bet} and {you(loser) === 'You' ? 'your' : `${names[loser]}'s`}{' '}
+                    <PenLabel pen={hud.loadouts[loser]} />
+                  </span>
+                )}
               </p>
 
               {prize.step === 'waiting' && <p className="waiting">{names[winner]} is deciding what to do with your pen…</p>}
@@ -1046,7 +1129,9 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
               {prize.step === 'done' && (
                 <>
                   <p className="stamp-note">
-                    {prize.kind === 'break'
+                    {borrowed[loser]
+                      ? `${you(winner)} ${you(winner) === 'You' ? 'win' : 'wins'} ₹${room.bet}.`
+                      : prize.kind === 'break'
                       ? `${you(winner)} broke ${you(loser) === 'You' ? 'your' : `${names[loser]}'s`} pen!`
                       : prize.kind === 'return'
                         ? `${you(winner)} gave the pen back.`

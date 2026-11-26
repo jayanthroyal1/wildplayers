@@ -86,7 +86,9 @@ export function Dashboard({ profile, notices, onDismissNotices, onMode, onLevel,
         </h2>
         <ul className="room-list">
           {ROOMS.map((room, i) => {
-            const problem = entryProblem(profile, room);
+            // On one phone any pen can be borrowed, so only the money locks a level; online needs your own pen.
+            const problem = entryProblem(profile, room, true);
+            const onlineProblem = entryProblem(profile, room);
             const open = openLevel === room.id;
             return (
               <li key={room.id}>
@@ -110,12 +112,19 @@ export function Dashboard({ profile, notices, onDismissNotices, onMode, onLevel,
                   </button>
                   {open && (
                     <span className="room-play">
-                      <button type="button" className="btn btn-primary btn-small" onClick={() => onLevel(room, 'online')}>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-small"
+                        disabled={!!onlineProblem}
+                        title={onlineProblem ?? undefined}
+                        onClick={() => onLevel(room, 'online')}
+                      >
                         Play online
                       </button>
                       <button type="button" className="btn btn-secondary btn-small" onClick={() => onLevel(room, 'local')}>
                         Play a friend here
                       </button>
+                      {onlineProblem && <span className="room-locked">Online: {onlineProblem}</span>}
                     </span>
                   )}
                 </div>

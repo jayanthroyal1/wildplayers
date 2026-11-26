@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { currentPenId } from '../game/pens';
-import { newProfile, newTesterProfile, pocketMoney, testerTopUp, today, type Profile } from './economy';
+import { START_RUPEES, newProfile, newTesterProfile, pocketMoney, raiseStartMoney, testerTopUp, today, type Profile } from './economy';
 import { getProfileStore } from './store';
 
 export interface ProfilesState {
@@ -39,9 +39,11 @@ export function useProfiles(): ProfilesState {
       const given: string[] = [];
       const updated = await Promise.all(
         list.map(async (p) => {
-          const r = pocketMoney(testerTopUp(upgradePens(p)), day);
+          const raised = raiseStartMoney(p);
+          const r = pocketMoney(testerTopUp(upgradePens(raised)), day);
           if (r.profile === p) return p;
           await store.save(r.profile);
+          if (raised.rupees > p.rupees) given.push(`${p.name} now has ₹${START_RUPEES} to play with.`);
           if (r.rupees) given.push(`${p.name} got ₹${r.rupees} pocket money.`);
           if (r.pen) given.push(`${p.name} got a free pen to keep playing.`);
           return r.profile;

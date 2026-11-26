@@ -22,9 +22,11 @@ export interface Profile {
   tester?: boolean;
   /** Super powers bought and not used yet. */
   boosts?: BoostBag;
+  /** Set once a player made before the ₹1000 start has been brought up to it. */
+  startRaised?: boolean;
 }
 
-export const START_RUPEES = 200;
+export const START_RUPEES = 1000;
 export const START_PENS = 3;
 /** A pencil box holds at most this many pens. */
 export const MAX_PENS = 5;
@@ -48,6 +50,19 @@ export function testerTopUp(p: Profile): Profile {
 }
 
 export type Rng = () => number;
+
+/** Brings a player made when the start was smaller up to the ₹1000 start, once. */
+export function raiseStartMoney(p: Profile): Profile {
+  if (p.startRaised) return p;
+  return { ...p, rupees: Math.max(p.rupees, START_RUPEES), startRaised: true };
+}
+
+const TRIAL = 'trial:';
+
+/** A pen borrowed from the store for one practice or same-phone match: free, and never won or lost. */
+export const trialPen = (model: PenModelId, power: PowerId | null): OwnedPen => ({ uid: `${TRIAL}${model}:${power ?? 'none'}`, model, power });
+
+export const isTrialPen = (pen: OwnedPen | null | undefined) => !!pen && pen.uid.startsWith(TRIAL);
 
 const newUid = (rng: Rng) => `p${Date.now().toString(36)}${Math.floor(rng() * 1e9).toString(36)}`;
 
@@ -85,6 +100,7 @@ export function newProfile(name: string, rng: Rng = Math.random, avoid: PenModel
     pens: set.map((m) => ownPen(m, rng)),
     lastPocketMoney: null,
     createdAt: new Date().toISOString(),
+    startRaised: true,
   };
 }
 
@@ -115,10 +131,13 @@ export function eligiblePens(p: Profile, room: Room): OwnedPen[] {
   return p.pens.filter((pen) => penLevel(pen) >= room.minLevel);
 }
 
-/** Why a player can't enter a room, or null if they can. */
-export function entryProblem(p: Profile, room: Room): string | null {
+/**
+ * Why a player can't enter a room, or null if they can. `anyPen`: on one phone a
+ * player can borrow any pen for the match, so only the money counts.
+ */
+export function entryProblem(p: Profile, room: Room, anyPen = false): string | null {
   if (p.rupees < room.bet) return `You need ₹${room.bet} to enter. You have ₹${p.rupees}.`;
-  if (eligiblePens(p, room).length === 0) return `Needs a level ${room.minLevel}+ pen. Buy one in the store.`;
+  if (!anyPen && eligiblePens(p, room).length === 0) return `Needs a level ${room.minLevel}+ pen. Buy one in the store.`;
   return null;
 }
 

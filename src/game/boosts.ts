@@ -115,5 +115,8 @@ export type BoostBag = Partial<Record<BoostId, number>>;
 /** Most of one super power a player can hold. */
 export const MAX_BOOSTS = 9;
 
-/** In practice every super power can be tried once a match, for free. */
-export const PRACTICE_BAG: BoostBag = Object.fromEntries(BOOSTS.map((b) => [b.id, 1]));
+/** Uses of each super power, free, in practice and same-phone matches. */
+export const FREE_USES = 3;
+
+/** In practice and same-phone matches every super power can be used three times, for free. */
+export const PRACTICE_BAG: BoostBag = Object.fromEntries(BOOSTS.map((b) => [b.id, FREE_USES]));
