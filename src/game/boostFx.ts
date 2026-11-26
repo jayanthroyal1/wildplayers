@@ -4,6 +4,7 @@ import { DESK, PEN_HALF_HEIGHT, PEN_LENGTH } from './physics';
 import { endOf } from './rules';
 import type { PlayerId } from './types';
 import { UNITS } from './world';
+import { physical } from './materials';
 
 const W = DESK.width / UNITS;
 const D = DESK.height / UNITS;
@@ -109,7 +110,7 @@ export class BoostFx {
     iceGeo.rotateX(-Math.PI / 2);
     this.ice = new THREE.Mesh(
       iceGeo,
-      new THREE.MeshPhysicalMaterial({
+      physical({
         map: frost,
         color: '#cfeeff',
         roughness: 0.08,
@@ -197,7 +198,7 @@ export class BoostFx {
     this.placeWalls(view, dt, time);
 
     this.iceShow += (view.ice - this.iceShow) * Math.min(1, dt * 4);
-    const iceMat = this.ice.material as THREE.MeshPhysicalMaterial;
+    const iceMat = this.ice.material as THREE.MeshStandardMaterial;
     iceMat.opacity = this.iceShow * 0.9;
     this.ice.visible = this.iceShow > 0.01;
 

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DESK } from './physics';
 import type { RoomTheme } from './rooms';
 import { UNITS } from './world';
+import { physical } from './materials';
 
 const W = DESK.width / UNITS;
 const D = DESK.height / UNITS;
@@ -56,7 +57,7 @@ export function buildClassroom(scene: THREE.Scene, theme: RoomTheme, maxAnisotro
   const wood = new THREE.CanvasTexture(deskCanvas(theme));
   wood.colorSpace = THREE.SRGBColorSpace;
   wood.anisotropy = maxAnisotropy;
-  const top = new THREE.MeshPhysicalMaterial({
+  const top = physical({
     map: wood,
     roughness: 0.62 - (1 - theme.wear) * 0.25,
     clearcoat: 0.25 + (1 - theme.wear) * 0.5,

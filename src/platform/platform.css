@@ -1613,3 +1613,11 @@ body {
     opacity: 1;
   }
 }
+
+/* The real error, small, so a screenshot tells us what went wrong. */
+.wp-recover .wp-recover-detail {
+  max-width: 32ch;
+  font-size: 12px;
+  opacity: 0.6;
+  overflow-wrap: anywhere;
+}

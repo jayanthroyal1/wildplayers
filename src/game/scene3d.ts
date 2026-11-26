@@ -18,6 +18,7 @@ import type { RoomTheme } from './rooms';
 import { TILT, endOf } from './rules';
 import type { Flick, Loadout, Pen, PlayerId, Vec } from './types';
 import { UNITS } from './world';
+import { physical, setLiteMaterials } from './materials';
 
 /** The pen being aimed and the flick the current drag would make. */
 export interface Aim {
@@ -135,20 +136,27 @@ export class DeskScene {
   private tmp = new THREE.Object3D();
   private lastTime = performance.now();
 
-  /** `viewer` is the player sitting at the near end; the camera turns round for player 2 online. */
+  /**
+   * `viewer` is the player sitting at the near end; the camera turns round for player 2 online.
+   * `safe`: the phone already lost its graphics once, so draw as simply as possible.
+   */
   constructor(
     private canvas: HTMLCanvasElement,
     theme: RoomTheme,
     private viewer: PlayerId = 0,
     quality: ResolvedQuality = 'high',
+    safe = false,
   ) {
-    const high = quality === 'high';
+    const high = quality === 'high' && !safe;
+    // Phones get light materials before anything is built (see materials.ts).
+    setLiteMaterials(!high);
     // With a composer, multisampling happens in its render target instead.
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !high, powerPreference: 'high-performance' });
-    this.pixelRatio = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !high && !safe, powerPreference: high ? 'high-performance' : 'default' });
+    this.pixelRatio = Math.min(window.devicePixelRatio || 1, high ? 2 : safe ? 1 : 1.25);
     this.renderer.setPixelRatio(this.pixelRatio);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = !safe;
+    // Soft shadows take many more samples per pixel; phones get the plain filtered kind.
+    this.renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -954,14 +962,14 @@ function setOpacity(materials: THREE.Material[], opacity: number): void {
 
 /** A finger lying along +x with its tip at the origin, bending at the last knuckle. */
 function buildFinger(): FingerRig {
-  const skin = new THREE.MeshPhysicalMaterial({
+  const skin = physical({
     color: '#d9a07c',
     roughness: 0.55,
     sheen: 0.6,
     sheenColor: new THREE.Color('#ffd7c2'),
     transparent: true,
   });
-  const nail = new THREE.MeshPhysicalMaterial({ color: '#f0cfc4', roughness: 0.25, clearcoat: 1, transparent: true });
+  const nail = physical({ color: '#f0cfc4', roughness: 0.25, clearcoat: 1, transparent: true });
   const group = new THREE.Group();
   const capsule = (r: number, len: number) => {
     const g = new THREE.CapsuleGeometry(r, len, 8, 16);

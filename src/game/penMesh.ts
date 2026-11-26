@@ -3,6 +3,7 @@ import { penModel, type Finish, type PenLook, type PenModelId, type PenPattern }
 import { PEN_HALF_HEIGHT, PEN_LENGTH } from './physics';
 import { power as powerOf, type PowerId } from './powers';
 import { UNITS } from './world';
+import { physical } from './materials';
 
 const L = PEN_LENGTH / UNITS;
 const HALF = L / 2;
@@ -61,9 +62,9 @@ export function buildPen(model: PenModelId, power: PowerId | null, opts: Options
   };
   const finishMat = (color: string, finish: Finish) => keep(material(color, finish));
   const metal = (color: string, roughness = 0.18) =>
-    keep(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, envMapIntensity: 1.6 }));
+    keep(physical({ color, metalness: 1, roughness, envMapIntensity: 1.6 }));
   const plastic = (color: string, extra: Partial<THREE.MeshPhysicalMaterialParameters> = {}) =>
-    keep(new THREE.MeshPhysicalMaterial({ color, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.15, ...extra }));
+    keep(physical({ color, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.15, ...extra }));
   const chrome = metal('#dfe3e8', 0.1);
   const trim = look.trim ? metal(look.trim, 0.15) : null;
   /** Parts in the trim colour (gold, chrome) are metal, whatever the barrel is. */
@@ -341,10 +342,10 @@ function buildClip(rc: number, capEnd: number, mat: THREE.Material): THREE.Group
 }
 
 /** Physically based material for a barrel finish. */
-export function material(color: string, finish: Finish): THREE.MeshPhysicalMaterial {
+export function material(color: string, finish: Finish): THREE.MeshStandardMaterial {
   switch (finish) {
     case 'translucent':
-      return new THREE.MeshPhysicalMaterial({
+      return physical({
         color,
         roughness: 0.08,
         transmission: 0.9,
@@ -355,7 +356,7 @@ export function material(color: string, finish: Finish): THREE.MeshPhysicalMater
         attenuationDistance: 0.4,
       });
     case 'pearl':
-      return new THREE.MeshPhysicalMaterial({
+      return physical({
         color,
         roughness: 0.28,
         clearcoat: 1,
@@ -367,11 +368,11 @@ export function material(color: string, finish: Finish): THREE.MeshPhysicalMater
         iridescenceIOR: 1.3,
       });
     case 'matte':
-      return new THREE.MeshPhysicalMaterial({ color, roughness: 0.82, clearcoat: 0 });
+      return physical({ color, roughness: 0.82, clearcoat: 0 });
     case 'lacquer':
-      return new THREE.MeshPhysicalMaterial({ color, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.03 });
+      return physical({ color, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.03 });
     case 'metal':
-      return new THREE.MeshPhysicalMaterial({
+      return physical({
         color,
         metalness: 1,
         roughness: 0.2,
@@ -379,7 +380,7 @@ export function material(color: string, finish: Finish): THREE.MeshPhysicalMater
         envMapIntensity: 1.6,
       });
     default:
-      return new THREE.MeshPhysicalMaterial({ color, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.15 });
+      return physical({ color, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.15 });
   }
 }
 

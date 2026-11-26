@@ -163,6 +163,8 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
   const [tableLost, setTableLost] = useState(false);
   const tableTriesRef = useRef(0);
   const introRanRef = useRef(false);
+  // Once the phone has lost the 3D graphics, the table is rebuilt in its simplest form.
+  const graphicsLostRef = useRef(false);
   const [muted, setMuted] = useState(sounds.muted);
   const [chatter, setChatter] = useState(sounds.chatterVolume);
   const [busy, setBusy] = useState(true);
@@ -457,11 +459,13 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
     }
     let scene: DeskScene;
     try {
-      scene = new DeskScene(canvas, room.theme, mode === 'online' ? me : 0, resolveQuality());
+      // After a graphics crash the table comes back in its simplest form.
+      scene = new DeskScene(canvas, room.theme, mode === 'online' ? me : 0, resolveQuality(), graphicsLostRef.current);
     } catch (err) {
       // The phone may refuse 3D for a moment when it is short of graphics memory: try again on a new canvas.
       if (tableTriesRef.current >= TABLE_TRIES) throw err;
       tableTriesRef.current += 1;
+      graphicsLostRef.current = true;
       setTableLost(true);
       const retry = window.setTimeout(() => setTable((n) => n + 1), TABLE_RETRY_MS);
       return () => window.clearTimeout(retry);
@@ -484,6 +488,7 @@ export function GameView({ setup, online, onSettle, onSpendBoost, onExit }: Prop
       setTable((n) => n + 1);
     };
     scene.onContextLost = () => {
+      graphicsLostRef.current = true;
       setTableLost(true);
       const tryLater = () => {
         if (document.hidden) {
