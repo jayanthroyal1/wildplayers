@@ -4,8 +4,14 @@ import { isIosDevice } from './fullscreen';
 import { openingRoute, parseRoute, routeHash } from './routes';
 
 describe('the catalog', () => {
-  it('has the six genres', () => {
-    expect(GENRES.map((g) => g.name)).toEqual(['Action', 'Adventure', 'Office', 'Simulation', 'Puzzle', 'Online']);
+  it('has the seven genres', () => {
+    expect(GENRES.map((g) => g.name)).toEqual(['Action', 'Adventure', 'Office', 'Education', 'Simulation', 'Puzzle', 'Online']);
+  });
+
+  it('opens AI Detective by its link while it is unlisted', () => {
+    expect(parseRoute('#/play/ai-detective')).toEqual({ kind: 'play', id: 'ai-detective' });
+    expect(parseRoute('#/genre/education')).toEqual({ kind: 'genre', id: 'education' });
+    expect(gamesIn('education')).toEqual([]);
   });
 
   it('shows Guess the Movie Title on the Friday Fun shelf under Office', () => {

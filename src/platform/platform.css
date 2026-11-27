@@ -1621,3 +1621,33 @@ body {
   opacity: 0.6;
   overflow-wrap: anywhere;
 }
+
+/* AI Detective's card: the network pulses and the glass drifts over it. */
+.wp-det-node {
+  animation: wp-det-pulse 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.18s);
+}
+
+.wp-det-glass {
+  animation: wp-det-drift 6s ease-in-out infinite;
+}
+
+@keyframes wp-det-pulse {
+  50% {
+    fill: #fff;
+    r: 9px;
+  }
+}
+
+@keyframes wp-det-drift {
+  50% {
+    transform: translate(-60px, 18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-det-node,
+  .wp-det-glass {
+    animation: none;
+  }
+}

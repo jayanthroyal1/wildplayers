@@ -1,6 +1,6 @@
 import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { BackIcon, DoodleArt, FullscreenIcon, GenreArt, PenFightArt, SoundIcon, MovieArt, SwordArt, WolfRunArt } from './art';
+import { BackIcon, DetectiveArt, DoodleArt, FullscreenIcon, GenreArt, PenFightArt, SoundIcon, MovieArt, SwordArt, WolfRunArt } from './art';
 import { GAMES, GENRES, gamesIn, genre as genreOf, type Game, type Genre, type GenreId } from './catalog';
 import { canFullscreen, isFullscreen, toggleFullscreen } from './fullscreen';
 import { buzz, sfx } from './sfx';
@@ -90,7 +90,9 @@ function GameCard({ game, onPlay, onWarm }: { game: Game; onPlay: (g: Game) => v
     <m.article className="wp-game" variants={item} {...tilt}>
       <div className="wp-game-art">
         {game.beta && <span className="wp-beta">Beta</span>}
-        {game.id === 'sword-fight' ? (
+        {game.id === 'ai-detective' ? (
+          <DetectiveArt />
+        ) : game.id === 'sword-fight' ? (
           <SwordArt />
         ) : game.id === 'wolf-run' ? (
           <WolfRunArt />

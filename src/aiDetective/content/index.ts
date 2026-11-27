@@ -1,0 +1,202 @@
+import { t } from '../i18n';
+import type { CaseMeta, Track } from '../types';
+
+/** Every case, in order, per level. Each case's story and puzzles load only when it is opened. */
+export const CASES: Record<Track, CaseMeta[]> = {
+  kids: [
+    {
+      id: 'k1-talking-toy',
+      title: t('The Talking Toy', 'बोलने वाला खिलौना', 'మాట్లాడే బొమ్మ'),
+      teaser: t('Is the new toy really smart, or just playing a recording?', 'क्या नया खिलौना सच में समझदार है, या सिर्फ़ रिकॉर्डिंग चला रहा है?', 'కొత్త బొమ్మ నిజంగా తెలివైనదా, లేక రికార్డింగ్ మాత్రమే వినిపిస్తోందా?'),
+      load: () => import('./kids/k1'),
+    },
+    {
+      id: 'k2-cat-or-dog',
+      title: t('Cat or Dog?', 'बिल्ली या कुत्ता?', 'పిల్లి లేదా కుక్క?'),
+      teaser: t('Clue can’t tell cats from dogs. Teach it with examples.', 'क्लू बिल्ली और कुत्ते में फ़र्क नहीं कर पाता। उदाहरणों से सिखाओ।', 'క్లూ పిల్లికీ కుక్కకీ తేడా చెప్పలేదు. ఉదాహరణలతో నేర్పండి.'),
+      load: () => import('./kids/k2'),
+    },
+    {
+      id: 'k3-fruit-basket',
+      title: t('The Fruit Basket Mix-up', 'फलों की टोकरी की गड़बड़', 'పండ్ల బుట్ట గందరగోళం'),
+      teaser: t('Someone mixed up the market’s fruit. Find the patterns.', 'किसी ने बाज़ार के फल मिला दिए। पैटर्न ढूँढो।', 'ఎవరో మార్కెట్ పండ్లు కలిపేశారు. పద్ధతులు కనుక్కోండి.'),
+      load: () => import('./kids/k3'),
+    },
+    {
+      id: 'k4-red-apples',
+      title: t('Only Red Apples', 'सिर्फ़ लाल सेब', 'ఎర్ర యాపిల్స్ మాత్రమే'),
+      teaser: t('Why does the robot say green apples aren’t apples?', 'रोबोट हरे सेब को सेब क्यों नहीं मानता?', 'పచ్చ యాపిల్ యాపిల్ కాదని రోబో ఎందుకు అంటోంది?'),
+      load: () => import('./kids/k4'),
+    },
+    {
+      id: 'k5-guessing-game',
+      title: t('The Guessing Game', 'अंदाज़े का खेल', 'ఊహల ఆట'),
+      teaser: t('The weather robot was sure it wouldn’t rain. It did.', 'मौसम रोबोट को पक्का था कि बारिश नहीं होगी। हुई।', 'వాన పడదని వాతావరణ రోబో ఖచ్చితంగా చెప్పింది. పడింది.'),
+      load: () => import('./kids/k5'),
+    },
+    {
+      id: 'k6-chatty-parrot',
+      title: t('The Chatty Parrot', 'बातूनी तोता', 'వాగుడు చిలుక'),
+      teaser: t('How does a chatbot know what to say next?', 'चैटबॉट को कैसे पता चलता है आगे क्या कहना है?', 'చాట్‌బాట్‌కి తర్వాత ఏం చెప్పాలో ఎలా తెలుస్తుంది?'),
+      load: () => import('./kids/k6'),
+    },
+    {
+      id: 'k7-fake-photo',
+      title: t('The Fake Photo', 'नकली फ़ोटो', 'నకిలీ ఫోటో'),
+      teaser: t('A photo of a flying elephant is going around school.', 'स्कूल में उड़ते हाथी की फ़ोटो घूम रही है।', 'స్కూల్లో ఎగిరే ఏనుగు ఫోటో తిరుగుతోంది.'),
+      load: () => import('./kids/k7'),
+    },
+    {
+      id: 'k8-detective-rules',
+      title: t('Detective Rules', 'डिटेक्टिव के नियम', 'డిటెక్టివ్ నియమాలు'),
+      teaser: t('A friendly app asks for your home address. What now?', 'एक अच्छा-सा ऐप तुम्हारा घर का पता पूछ रहा है। अब क्या?', 'ఒక స్నేహపూర్వక యాప్ మీ ఇంటి చిరునామా అడుగుతోంది. ఇప్పుడేం చేయాలి?'),
+      load: () => import('./kids/k8'),
+    },
+  ],
+  students: [
+    {
+      id: 's1-ai-ml-dl',
+      phase: 1,
+      title: t('Three Suspects: AI, ML, DL', 'तीन संदिग्ध: AI, ML, DL', 'ముగ్గురు అనుమానితులు: AI, ML, DL'),
+      teaser: t('Everyone uses the words. Who is who?', 'सब ये शब्द बोलते हैं। कौन क्या है?', 'అందరూ ఈ పదాలు వాడతారు. ఎవరు ఎవరు?'),
+      load: () => import('./students/s1'),
+    },
+    {
+      id: 's2-data-evidence',
+      phase: 1,
+      title: t('Data Is Evidence', 'डेटा ही सबूत है', 'డేటానే సాక్ష్యం'),
+      teaser: t('A messy spreadsheet hides the answer. Clean it up.', 'गंदी स्प्रेडशीट में जवाब छिपा है। उसे साफ़ करो।', 'గందరగోళ స్ప్రెడ్‌షీట్‌లో సమాధానం దాగి ఉంది. శుభ్రం చేయండి.'),
+      load: () => import('./students/s2'),
+    },
+    {
+      id: 's3-finding-the-line',
+      phase: 1,
+      title: t('Finding the Line', 'रेखा की खोज', 'గీతను కనుగొనటం'),
+      teaser: t('Predict a house price from its size, and measure how wrong you are.', 'घर के आकार से उसकी कीमत बताओ, और मापो कितनी गलती है।', 'ఇంటి పరిమాణం నుండి ధర ఊహించి, ఎంత తప్పో కొలవండి.'),
+      load: () => import('./students/s3'),
+    },
+    {
+      id: 's4-down-the-hill',
+      phase: 2,
+      title: t('Down the Hill', 'पहाड़ी से नीचे', 'కొండ దిగుతూ'),
+      teaser: t('How a model fixes itself, one small step at a time.', 'मॉडल खुद को कैसे सुधारता है, एक-एक छोटे कदम से।', 'మోడల్ తనను తాను ఎలా సరిదిద్దుకుంటుంది, ఒక్కో చిన్న అడుగుతో.'),
+      load: () => import('./students/s4'),
+    },
+    {
+      id: 's5-overfit',
+      phase: 2,
+      title: t('The Student Who Memorised', 'रट्टा मारने वाला छात्र', 'బట్టీ పట్టిన విద్యార్థి'),
+      teaser: t('Perfect on practice, failed the exam. Sound familiar?', 'अभ्यास में पूरे नंबर, परीक्षा में फ़ेल। जाना-पहचाना लगा?', 'ప్రాక్టీస్‌లో పూర్తి మార్కులు, పరీక్షలో ఫెయిల్. ఎక్కడో విన్నట్టుందా?'),
+      load: () => import('./students/s5'),
+    },
+    {
+      id: 's6-measuring-right',
+      phase: 2,
+      title: t('99% Accurate, Totally Useless', '99% सटीक, फिर भी बेकार', '99% ఖచ్చితం, అయినా పనికిరాదు'),
+      teaser: t('A disease test that is almost always right, and still misses everyone sick.', 'एक जाँच जो लगभग हमेशा सही है, फिर भी हर बीमार को चूक जाती है।', 'దాదాపు ఎప్పుడూ సరైన పరీక్ష, అయినా ప్రతి రోగినీ వదిలేస్తుంది.'),
+      load: () => import('./students/s6'),
+    },
+    {
+      id: 's7-the-neuron',
+      phase: 3,
+      title: t('Inside a Neuron', 'न्यूरॉन के अंदर', 'న్యూరాన్ లోపల'),
+      teaser: t('Weights, a bias and a switch: build the smallest brain.', 'वज़न, बायस और एक स्विच: सबसे छोटा दिमाग बनाओ।', 'బరువులు, బయాస్, ఒక స్విచ్: అతి చిన్న మెదడు తయారుచేయండి.'),
+      load: () => import('./students/s7'),
+    },
+    {
+      id: 's8-seeing',
+      phase: 3,
+      title: t('How Machines See', 'मशीनें कैसे देखती हैं', 'యంత్రాలు ఎలా చూస్తాయి'),
+      teaser: t('A camera catches a number plate. How does it read it?', 'कैमरे ने नंबर प्लेट पकड़ी। वह उसे कैसे पढ़ता है?', 'కెమెరా నంబర్ ప్లేట్ పట్టుకుంది. దాన్ని ఎలా చదువుతుంది?'),
+      load: () => import('./students/s8'),
+    },
+    {
+      id: 's9-words-to-numbers',
+      phase: 4,
+      title: t('Words Into Numbers', 'शब्द से संख्या', 'పదాల నుండి సంఖ్యలు'),
+      teaser: t('Tokens, meanings as directions, and the trick called attention.', 'टोकन, अर्थ को दिशा की तरह, और अटेंशन नाम की तरकीब।', 'టోకెన్లు, అర్థాలు దిశలుగా, అటెన్షన్ అనే ఉపాయం.'),
+      load: () => import('./students/s9'),
+    },
+    {
+      id: 's10-confident-liar',
+      phase: 4,
+      title: t('The Confident Liar', 'आत्मविश्वासी झूठा', 'ధైర్యంగా అబద్ధం చెప్పేవాడు'),
+      teaser: t('A chatbot invented a court case. Prompts, hallucination and bias.', 'चैटबॉट ने एक अदालती केस गढ़ दिया। प्रॉम्प्ट, भ्रम और पक्षपात।', 'చాట్‌బాట్ ఒక కోర్టు కేసును కల్పించింది. ప్రాంప్ట్‌లు, భ్రమ, పక్షపాతం.'),
+      load: () => import('./students/s10'),
+    },
+  ],
+  pros: [
+    {
+      id: 'p1-framing',
+      title: t('Does This Even Need ML?', 'क्या इसमें ML चाहिए भी?', 'దీనికి అసలు ML అవసరమా?'),
+      teaser: t('A team wants a model. Start with a baseline.', 'टीम को मॉडल चाहिए। बेसलाइन से शुरू करो।', 'టీమ్‌కి మోడల్ కావాలి. బేస్‌లైన్‌తో మొదలుపెట్టండి.'),
+      load: () => import('./pros/p1'),
+    },
+    {
+      id: 'p2-leakage',
+      title: t('The Leak in the Pipeline', 'पाइपलाइन में रिसाव', 'పైప్‌లైన్‌లో లీక్'),
+      teaser: t('98% offline, coin-flip in production. Find the leak.', 'ऑफ़लाइन 98%, प्रोडक्शन में तुक्का। रिसाव ढूँढो।', 'ఆఫ్‌లైన్‌లో 98%, ప్రొడక్షన్‌లో గాలివాటం. లీక్ కనుక్కోండి.'),
+      load: () => import('./pros/p2'),
+    },
+    {
+      id: 'p3-imbalance',
+      title: t('One Fraud in a Thousand', 'हज़ार में एक धोखा', 'వెయ్యిలో ఒక మోసం'),
+      teaser: t('Choose metrics and a threshold that the business can live with.', 'ऐसे मेट्रिक और थ्रेशोल्ड चुनो जो बिज़नेस को मंज़ूर हों।', 'వ్యాపారానికి సరిపడే మెట్రిక్స్, థ్రెషోల్డ్ ఎంచుకోండి.'),
+      load: () => import('./pros/p3'),
+    },
+    {
+      id: 'p4-loss-curves',
+      title: t('Reading the Loss Curves', 'लॉस कर्व पढ़ना', 'లాస్ కర్వ్‌లు చదవటం'),
+      teaser: t('The training run went wrong. The curves know why.', 'ट्रेनिंग गड़बड़ हो गई। कर्व जानते हैं क्यों।', 'ట్రైనింగ్ తప్పుదారి పట్టింది. ఎందుకో కర్వ్‌లకు తెలుసు.'),
+      load: () => import('./pros/p4'),
+    },
+    {
+      id: 'p5-attention',
+      title: t('Inside the Transformer', 'ट्रांसफ़ॉर्मर के अंदर', 'ట్రాన్స్‌ఫార్మర్ లోపల'),
+      teaser: t('Queries, keys, values, positions and the KV cache.', 'क्वेरी, की, वैल्यू, पोज़िशन और KV कैश।', 'క్వెరీలు, కీలు, వాల్యూలు, పొజిషన్లు, KV క్యాష్.'),
+      load: () => import('./pros/p5'),
+    },
+    {
+      id: 'p6-embeddings',
+      title: t('The Search That Found Nothing', 'खोज जिसमें कुछ नहीं मिला', 'ఏమీ దొరకని వెతుకులాట'),
+      teaser: t('Tokens, embeddings and why vector search missed the obvious.', 'टोकन, एम्बेडिंग, और वेक्टर सर्च ने साफ़ चीज़ क्यों छोड़ी।', 'టోకెన్లు, ఎంబెడ్డింగ్‌లు, వెక్టర్ సెర్చ్ స్పష్టమైనది ఎందుకు వదిలేసింది.'),
+      load: () => import('./pros/p6'),
+    },
+    {
+      id: 'p7-context',
+      title: t('The Prompt That Broke the Parser', 'प्रॉम्प्ट जिसने पार्सर तोड़ा', 'పార్సర్‌ని విరగ్గొట్టిన ప్రాంప్ట్'),
+      teaser: t('Context engineering and structured outputs.', 'कॉन्टेक्स्ट इंजीनियरिंग और संरचित आउटपुट।', 'కాంటెక్స్ట్ ఇంజినీరింగ్, నిర్మిత అవుట్‌పుట్‌లు.'),
+      load: () => import('./pros/p7'),
+    },
+    {
+      id: 'p8-rag',
+      title: t('The Policy Bot Made It Up', 'पॉलिसी बॉट ने गढ़ दिया', 'పాలసీ బాట్ కల్పించింది'),
+      teaser: t('RAG: chunking, retrieval quality and grounded answers.', 'RAG: चंकिंग, रिट्रीवल की गुणवत्ता और आधारित जवाब।', 'RAG: చంకింగ్, రిట్రీవల్ నాణ్యత, ఆధారిత సమాధానాలు.'),
+      load: () => import('./pros/p8'),
+    },
+    {
+      id: 'p9-adapt',
+      title: t('Prompt, Retrieve or Fine-tune?', 'प्रॉम्प्ट, रिट्रीव या फ़ाइन-ट्यून?', 'ప్రాంప్ట్, రిట్రీవ్ లేదా ఫైన్-ట్యూన్?'),
+      teaser: t('Three clients, three problems, three different fixes.', 'तीन क्लाइंट, तीन समस्याएँ, तीन अलग हल।', 'ముగ్గురు క్లయింట్లు, మూడు సమస్యలు, మూడు వేర్వేరు పరిష్కారాలు.'),
+      load: () => import('./pros/p9'),
+    },
+    {
+      id: 'p10-agents',
+      title: t('The Agent That Emailed Everyone', 'एजेंट जिसने सबको ईमेल कर दिया', 'అందరికీ ఈమెయిల్ పంపిన ఏజెంట్'),
+      teaser: t('Tool calling, loops, guardrails and sandboxes.', 'टूल कॉलिंग, लूप, गार्डरेल और सैंडबॉक्स।', 'టూల్ కాలింగ్, లూప్‌లు, గార్డ్‌రెయిల్స్, శాండ్‌బాక్స్‌లు.'),
+      load: () => import('./pros/p10'),
+    },
+    {
+      id: 'p11-evals',
+      title: t('Ship It? Prove It.', 'शिप करें? साबित करो।', 'విడుదల చేయాలా? నిరూపించండి.'),
+      teaser: t('Evals, judge pitfalls, latency, cost and quantization.', 'इवैल, जज की गलतियाँ, लेटेंसी, लागत और क्वांटाइज़ेशन।', 'ఎవాల్స్, జడ్జ్ లోపాలు, లేటెన్సీ, ఖర్చు, క్వాంటైజేషన్.'),
+      load: () => import('./pros/p11'),
+    },
+    {
+      id: 'p12-red-team',
+      title: t('Red Team', 'रेड टीम', 'రెడ్ టీమ్'),
+      teaser: t('Prompt injection, personal data and a bias audit.', 'प्रॉम्प्ट इंजेक्शन, निजी डेटा और पक्षपात की जाँच।', 'ప్రాంప్ట్ ఇంజెక్షన్, వ్యక్తిగత డేటా, పక్షపాత తనిఖీ.'),
+      load: () => import('./pros/p12'),
+    },
+  ],
+};

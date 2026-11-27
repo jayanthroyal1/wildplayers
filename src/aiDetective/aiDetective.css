@@ -1,0 +1,958 @@
+/* AI Detective: a night-time detective agency in violet and mustard. Phone first. */
+.ad-root {
+  --ad-violet: #8f6bff;
+  --ad-gold: #ffc21a;
+  --ad-paper: #f7f1e3;
+  --ad-ink: #2a2149;
+  --ad-font: 'Barlow', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Segoe UI', system-ui, sans-serif;
+  --ad-head: 'Anton', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Arial Narrow', sans-serif;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--ad-font);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(143, 107, 255, 0.25), transparent 55%),
+    linear-gradient(#17122b, #0f1115 70%);
+}
+
+.ad-root .wp-play {
+  --wp-accent: var(--ad-gold);
+  font-family: var(--ad-head);
+}
+
+.ad-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+}
+
+.ad-bar-title {
+  flex: 1;
+  font-family: var(--ad-head);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ad-lang-btn,
+.ad-small-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--wp-text);
+  font: inherit;
+  font-weight: 700;
+  background: var(--wp-l2);
+  border: 1px solid var(--wp-edge-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ad-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px max(24px, env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling: touch;
+}
+
+.ad-main > section,
+.ad-case {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.ad-title {
+  margin: 8px 0;
+  font-family: var(--ad-head);
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.ad-lead {
+  margin: 0 0 12px;
+  color: var(--wp-muted);
+}
+
+.ad-note {
+  margin: 8px 0;
+  padding: 8px 12px;
+  color: var(--wp-muted);
+  font-size: 14px;
+  background: var(--wp-l1);
+  border-left: 3px solid var(--ad-gold);
+}
+
+/* Language and level pickers. */
+.ad-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ad-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 190px;
+}
+
+.ad-hero .ad-char {
+  height: 180px;
+}
+
+.ad-hero .ad-clue {
+  height: 120px;
+}
+
+.ad-choices,
+.ad-tracks {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+
+.ad-choice {
+  min-height: 60px;
+  color: var(--wp-text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  background: var(--wp-l2);
+  border: 2px solid var(--wp-edge-strong);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.ad-choice.is-on,
+.ad-track.is-on {
+  border-color: var(--ad-gold);
+}
+
+.ad-track {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  color: var(--wp-text);
+  font: inherit;
+  text-align: left;
+  background: var(--wp-l1);
+  border: 2px solid var(--wp-edge);
+  border-left: 8px solid var(--tone);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.ad-track.is-kids {
+  --tone: #57c84d;
+}
+
+.ad-track.is-students {
+  --tone: #2fb4e8;
+}
+
+.ad-track.is-pros {
+  --tone: #8f6bff;
+}
+
+.ad-track strong {
+  font-family: var(--ad-head);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.ad-track em,
+.ad-track small {
+  color: var(--wp-muted);
+  font-style: normal;
+  font-size: 14px;
+}
+
+/* The casebook: case files on a cork board. */
+.ad-book-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ad-files {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-phase {
+  margin: 14px 0 6px;
+  color: var(--ad-gold);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ad-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  color: var(--ad-ink);
+  font: inherit;
+  text-align: left;
+  background: var(--ad-paper);
+  border: 0;
+  border-radius: 4px 14px 4px 4px;
+  box-shadow: 0 3px 0 #c9b98f;
+  cursor: pointer;
+}
+
+.ad-file.is-locked {
+  color: #6f6a7d;
+  background: #cfc8b6;
+  cursor: not-allowed;
+}
+
+.ad-file.is-solved {
+  box-shadow: 0 3px 0 var(--ad-violet);
+}
+
+.ad-file-no {
+  flex: none;
+  font-family: var(--ad-head);
+  font-size: 26px;
+  color: var(--ad-violet);
+}
+
+.ad-file-body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ad-file-body span {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.ad-file-result {
+  display: grid;
+  flex: none;
+  justify-items: end;
+}
+
+.ad-file-result small {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ad-stars span {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.ad-file .ad-stars span {
+  color: #b3a98e;
+}
+
+.ad-stars .is-on,
+.ad-file .ad-stars .is-on {
+  color: var(--ad-gold);
+  text-shadow: 0 0 6px rgba(255, 194, 26, 0.5);
+}
+
+.ad-cert-btn {
+  width: 100%;
+  margin: 8px 0;
+}
+
+/* A story scene: the stage above, the speech bubble below. */
+.ad-progress {
+  height: 5px;
+  margin: 4px 0 12px;
+  background: var(--wp-l2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.ad-progress i {
+  display: block;
+  height: 100%;
+  background: var(--ad-gold);
+  transition: width 0.3s ease-out;
+}
+
+.ad-stage {
+  position: relative;
+  height: min(46vh, 300px);
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.ad-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ad-cast {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 88%;
+}
+
+.ad-actor {
+  height: 92%;
+  opacity: 0.75;
+  transform: scale(0.92);
+  transform-origin: bottom center;
+  transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+}
+
+.ad-actor.is-clue {
+  height: 62%;
+}
+
+.ad-actor.is-speaking {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.ad-char {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+.ad-char.is-small {
+  height: 80%;
+}
+
+.ad-clue-light {
+  animation: ad-blink 1.6s ease-in-out infinite;
+}
+
+.ad-blink {
+  animation: ad-blink 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.2s);
+}
+
+@keyframes ad-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.ad-bubble {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px 12px;
+  color: var(--ad-ink);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.45;
+  text-align: left;
+  background: var(--ad-paper);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.ad-bubble.is-note {
+  color: var(--wp-text);
+  font-style: italic;
+  background: var(--wp-l2);
+}
+
+.ad-speaker {
+  color: var(--ad-violet);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ad-line-text {
+  animation: ad-in 0.25s ease-out;
+}
+
+.ad-tap {
+  justify-self: end;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+@keyframes ad-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Puzzles. */
+.ad-puzzle {
+  display: grid;
+  gap: 12px;
+}
+
+.ad-prompt {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ad-help {
+  margin: 0;
+  color: var(--wp-muted);
+  font-size: 14px;
+}
+
+.ad-board {
+  display: grid;
+  gap: 10px;
+}
+
+.ad-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ad-card,
+.ad-option {
+  min-height: 48px;
+  padding: 10px 14px;
+  color: var(--wp-text);
+  font: inherit;
+  text-align: left;
+  background: var(--wp-l2);
+  border: 2px solid var(--wp-edge-strong);
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ad-card.is-picked {
+  border-color: var(--ad-gold);
+  box-shadow: 0 0 0 3px rgba(255, 194, 26, 0.25);
+}
+
+.ad-card.is-done {
+  opacity: 0.35;
+}
+
+.ad-bins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.ad-bin {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 96px;
+  padding: 10px;
+  color: var(--wp-text);
+  font: inherit;
+  text-align: left;
+  background: var(--wp-l1);
+  border: 2px dashed var(--wp-edge-strong);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.ad-bin.is-ready {
+  border-color: var(--ad-gold);
+}
+
+.ad-bin-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ad-chip {
+  padding: 3px 8px;
+  font-size: 13px;
+  background: var(--wp-l3);
+  border-radius: 6px;
+}
+
+.ad-options {
+  display: grid;
+  gap: 8px;
+}
+
+.ad-option.is-wrong,
+.ad-line.is-wrong {
+  border-color: var(--wp-wrong);
+  opacity: 0.55;
+}
+
+.ad-option.is-right,
+.ad-line.is-right {
+  border-color: var(--wp-right);
+  background: rgba(55, 200, 113, 0.16);
+}
+
+.ad-sequence {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.ad-sequence li {
+  padding: 6px 10px;
+  background: rgba(143, 107, 255, 0.18);
+  border-radius: 8px;
+}
+
+.ad-match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ad-match > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.ad-code {
+  display: grid;
+  overflow-x: auto;
+  background: #0b0e14;
+  border-radius: 10px;
+}
+
+.ad-line {
+  display: flex;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  color: #d6deeb;
+  font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+  font-size: 14px;
+  text-align: left;
+  white-space: pre;
+  background: transparent;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.ad-ln {
+  flex: none;
+  width: 22px;
+  color: #5c6773;
+  text-align: right;
+}
+
+.ad-context {
+  margin: 0;
+  padding: 12px;
+  font-size: 18px;
+  background: var(--wp-l1);
+  border-radius: 10px;
+}
+
+.ad-caret {
+  color: var(--ad-gold);
+  animation: ad-blink 1s steps(1) infinite;
+}
+
+.ad-word {
+  display: grid;
+  gap: 4px;
+}
+
+.ad-prob {
+  position: relative;
+  display: block;
+  padding: 2px 8px;
+  font-size: 13px;
+  background: linear-gradient(90deg, rgba(143, 107, 255, 0.55) calc(var(--p) * 100%), rgba(255, 255, 255, 0.06) 0);
+  border-radius: 6px;
+}
+
+.ad-lab {
+  display: grid;
+  gap: 10px;
+}
+
+.ad-chart {
+  width: 100%;
+  background: var(--wp-l1);
+  border-radius: 12px;
+}
+
+.ad-slider {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ad-slider input {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--ad-gold);
+}
+
+.ad-meter {
+  margin: 0;
+  color: var(--wp-muted);
+  font-size: 15px;
+}
+
+.ad-meter.is-good {
+  color: var(--wp-right);
+  font-weight: 700;
+}
+
+.ad-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.ad-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.ad-dot.is-a {
+  background: #57c8ff;
+}
+
+.ad-dot.is-b {
+  margin-left: 10px;
+  background: #ff5a6a;
+}
+
+.ad-dist {
+  display: grid;
+  gap: 6px;
+}
+
+.ad-dist-row {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.ad-pic {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  color: var(--wp-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--wp-l2);
+  border: 2px solid var(--wp-edge-strong);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.ad-pic.is-a {
+  border-color: #57c8ff;
+}
+
+.ad-pic.is-b {
+  border-color: #ff5a6a;
+}
+
+.ad-pic.is-right {
+  border-color: var(--wp-right);
+}
+
+.ad-pic.is-wrong {
+  border-color: var(--wp-wrong);
+}
+
+.ad-emoji {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.ad-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ad-go {
+  width: 100%;
+}
+
+.ad-row .ad-go {
+  flex: 1;
+  width: auto;
+}
+
+.ad-flash {
+  margin: 0;
+  color: var(--wp-wrong);
+  font-weight: 700;
+  animation: ad-shake 0.3s ease-out;
+}
+
+@keyframes ad-shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.ad-hint-btn {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--ad-gold);
+  font: inherit;
+  font-weight: 700;
+  background: transparent;
+  border: 1px dashed var(--ad-gold);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ad-cost {
+  opacity: 0.7;
+}
+
+.ad-hint {
+  margin: 0;
+  padding: 10px 12px;
+  background: rgba(255, 194, 26, 0.12);
+  border-left: 3px solid var(--ad-gold);
+}
+
+.ad-why {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  color: var(--ad-ink);
+  background: var(--ad-paper);
+  border-radius: 12px;
+  animation: ad-in 0.3s ease-out;
+}
+
+.ad-why-head {
+  margin: 0;
+  color: #1f8a4c;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ad-why h3 {
+  margin: 4px 0 0;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.ad-why p {
+  margin: 0;
+}
+
+.ad-why .ad-stars span {
+  color: #c9bfa5;
+}
+
+.ad-why .ad-stars .is-on {
+  color: #e0a800;
+}
+
+/* Case closed. */
+.ad-closed {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.ad-stamp {
+  justify-self: center;
+  margin: 12px 0 0;
+  padding: 4px 14px;
+  color: #ff5a6a;
+  font-family: var(--ad-head);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 3px solid #ff5a6a;
+  transform: rotate(-6deg);
+  animation: ad-stamp 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+@keyframes ad-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(2);
+  }
+}
+
+.ad-rank {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.ad-score {
+  margin: 0;
+  color: var(--wp-muted);
+}
+
+.ad-closed h2 {
+  margin: 12px 0 0;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.ad-takeaways {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+
+.ad-takeaways li {
+  padding: 10px 12px 10px 36px;
+  background: var(--wp-l1);
+  border-radius: 10px;
+  position: relative;
+}
+
+.ad-takeaways li::before {
+  content: '✓';
+  position: absolute;
+  left: 12px;
+  color: var(--wp-right);
+  font-weight: 700;
+}
+
+.ad-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Score board and certificate. */
+.ad-board-panel {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--wp-l1);
+  border-radius: 12px;
+}
+
+.ad-board-panel h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.ad-rows {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.ad-rows li span {
+  display: inline-block;
+  min-width: 60%;
+}
+
+.ad-join {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ad-join input,
+.ad-name input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--wp-text);
+  font: inherit;
+  background: var(--wp-l2);
+  border: 1px solid var(--wp-edge-strong);
+  border-radius: 8px;
+}
+
+.ad-cert {
+  display: grid;
+  gap: 12px;
+}
+
+.ad-name {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.ad-cert-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.ad-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40vh;
+  color: var(--wp-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-clue-light,
+  .ad-blink,
+  .ad-caret,
+  .ad-stamp,
+  .ad-line-text,
+  .ad-why,
+  .ad-flash {
+    animation: none;
+  }
+
+  .ad-actor,
+  .ad-progress i {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 /** What's on the WildPlayers platform: genres to browse, and the games in them. */
 
-export type GenreId = 'action' | 'adventure' | 'office' | 'simulation' | 'puzzle' | 'online';
+export type GenreId = 'action' | 'adventure' | 'office' | 'education' | 'simulation' | 'puzzle' | 'online';
 
 export interface Genre {
   id: GenreId;
@@ -15,12 +15,13 @@ export const GENRES: Genre[] = [
   { id: 'action', name: 'Action', tagline: 'Fast hands, big hits.', color: '#ff4a26' },
   { id: 'adventure', name: 'Adventure', tagline: 'Go somewhere you’ve never been.', color: '#57c84d' },
   { id: 'office', name: 'Office', tagline: 'Desk chaos for your coffee break.', color: '#ffc21a' },
+  { id: 'education', name: 'Education', tagline: 'Learn something real while you play.', color: '#8f6bff' },
   { id: 'simulation', name: 'Simulation', tagline: 'Build it, run it, break it.', color: '#2fb4e8' },
   { id: 'puzzle', name: 'Puzzle', tagline: 'Think twice, move once.', color: '#e84f9c' },
   { id: 'online', name: 'Online', tagline: 'Real players, real rivalries.', color: '#18c7b2' },
 ];
 
-export type GameId = 'pen-fight' | 'guess-movie' | 'doodle-rush' | 'wolf-run' | 'sword-fight' | 'blade-rift';
+export type GameId = 'pen-fight' | 'guess-movie' | 'doodle-rush' | 'wolf-run' | 'sword-fight' | 'blade-rift' | 'ai-detective';
 
 export interface Game {
   id: GameId;
@@ -83,7 +84,19 @@ export const genre = (id: GenreId): Genre => GENRES.find((g) => g.id === id) ?? 
 export const isGenreId = (v: string): v is GenreId => GENRES.some((g) => g.id === v);
 
 /** Being built: reachable by its link, but not listed anywhere yet. */
-const UNLISTED: GameId[] = ['blade-rift'];
+const UNLISTED: GameId[] = ['blade-rift', 'ai-detective'];
+
+/**
+ * AI Detective's card, ready for when it is listed: move it into GAMES once
+ * its Hindi and Telugu have been read by native speakers.
+ */
+export const AI_DETECTIVE: Game = {
+  id: 'ai-detective',
+  title: 'AI Detective',
+  tagline: 'Solve cases, and learn how AI really works.',
+  facts: ['Kids, Students, Pros', 'English, हिंदी, తెలుగు', '30 cases'],
+  genres: ['education'],
+};
 
 export const isGameId = (v: string): v is GameId => GAMES.some((g) => g.id === v) || UNLISTED.includes(v as GameId);
 

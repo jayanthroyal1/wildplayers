@@ -1,0 +1,13 @@
+# AI Detective score board. Deploy: see README.md in this folder.
+name = "ai-detective-board"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://wildplayers.vercel.app,http://localhost:5173"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-detective-board"
+# Filled in by `wrangler d1 create ai-detective-board` (see README.md).
+database_id = "095af2fe-180c-4653-99ce-d033e24dc359"

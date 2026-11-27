@@ -6,3 +6,4 @@ dist
 *.tsbuildinfo
 assets-incoming/
 public/fighters/
+.wrangler/

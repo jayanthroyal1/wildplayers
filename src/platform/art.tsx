@@ -31,6 +31,15 @@ export function GenreArt({ id }: { id: GenreId }) {
         <polygon points="44,58 36,82 54,70" fill="currentColor" opacity="0.7" />
       </>
     ),
+    education: (
+      <>
+        <polygon points="48,10 92,30 48,50 4,30" fill="currentColor" />
+        <polygon points="48,10 92,30 48,50" fill="#fff" opacity="0.24" />
+        <polygon points="22,40 22,64 48,78 74,64 74,40 48,52" fill="currentColor" opacity="0.7" />
+        <polygon points="84,34 88,34 88,62 84,62" fill="#fff" opacity="0.85" />
+        <circle cx="86" cy="66" r="5" fill="#fff" opacity="0.85" />
+      </>
+    ),
     simulation: (
       <>
         <polygon points="48,6 88,28 48,50 8,28" fill="#fff" opacity="0.85" />
@@ -336,6 +345,38 @@ export function BackIcon() {
   return (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>
       <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** AI Detective's card: a magnifying glass over a small glowing network. */
+export function DetectiveArt() {
+  const nodes = [
+    [70, 40], [70, 85], [70, 130],
+    [160, 30], [160, 70], [160, 110], [160, 150],
+    [250, 62], [250, 118],
+  ];
+  const links: [number, number][] = [];
+  for (const a of [0, 1, 2]) for (const b of [3, 4, 5, 6]) links.push([a, b]);
+  for (const a of [3, 4, 5, 6]) for (const b of [7, 8]) links.push([a, b]);
+  return (
+    <svg className="wp-pen-art wp-detective-art" viewBox="0 0 320 170" aria-hidden>
+      <rect width="320" height="170" fill="#1d1638" />
+      <polygon points="0,170 140,70 230,170" fill="#271d4a" />
+      <g className="wp-det-net">
+        {links.map(([a, b], i) => (
+          <line key={i} x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="#8f6bff" strokeOpacity="0.45" strokeWidth="1.5" />
+        ))}
+        {nodes.map(([x, y], i) => (
+          <circle key={i} className="wp-det-node" cx={x} cy={y} r="7" fill="#b9a4ff" style={{ '--i': i } as React.CSSProperties} />
+        ))}
+      </g>
+      <g className="wp-det-glass">
+        <circle cx="200" cy="80" r="44" fill="#ffffff" fillOpacity="0.1" stroke="#ffc21a" strokeWidth="9" />
+        <circle cx="200" cy="80" r="44" fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="40 240" />
+        <polygon points="232,112 244,104 292,150 280,160" fill="#ffc21a" />
+        <polygon points="232,112 244,104 252,112 240,120" fill="#7a5600" />
+      </g>
     </svg>
   );
 }
